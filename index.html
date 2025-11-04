@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RootRise Diagnostic Assessment - Enhanced Interactive Report</title>
+    
+    <!-- Include Chart.js for visualizations -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: #0A1325;
+            color: #fff;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+            line-height: 1.6;
+            scroll-behavior: smooth;
+        }
+        
+        /* Print Styles */
+        @media print {
+            body {
+                background: white;
+                color: black;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            .section-header {
+                page-break-inside: avoid;
+            }
+            .content-box {
+                display: block !important;
+                page-break-inside: avoid;
+            }
+        }
+        
+        .print-only {
+            display: none;
+        }
+        
+        /* Header Styles */
+        .header {
+            background: linear-gradient(135deg, #0f182b 0%, #1a2542 100%);
+            padding: 60px 20px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            border-bottom: 3px solid #1BCDD1;
+        }
+        
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, #1BCDD120 0%, transparent 70%);
+            animation: pulse 8s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.1; }
+        }
+        
+        .title {
+            color: #D4AF37;
+            font-size: 48px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .subtitle {
+            color: #1BCDD1;
+            font-size: 24px;
+            margin-bottom: 30px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* Navigation */
+        .nav {
+            background: #0f182b;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            padding: 15px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+        
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .nav-item {
+            color: #1BCDD1;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+        
+        .nav-item:hover {
+            background: #1BCDD120;
+            transform: translateY(-2px);
+        }
+        
+        .nav-item.active {
+            background: #D4AF37;
+            color: #0A1325;
+        }
+        
+        /* Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        
+        /* Dashboard Section */
+        .dashboard {
+            background: #0f182b;
+            border: 2px solid #D4AF37;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 40px;
+        }
+        
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 30px;
+        }
+        
+        .chart-container {
+            background: #1a2542;
+            padding: 20px;
+            border-radius: 12px;
+            position: relative;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #1a2542 0%, #0f182b 100%);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid #1BCDD140;
+        }
+        
+        .stat-value {
+            font-size: 48px;
+            color: #D4AF37;
+            font-weight: 700;
+        }
+        
+        .stat-label {
+            color: #1BCDD1;
+            margin-top: 10px;
+        }
+        
+        /* Checklist Styles */
+        .checklist {
+            background: #0f182b;
+            border: 1px solid #1BCDD140;
+            border-radius: 12px;
+            padding: 30px;
+            margin: 30px 0;
+        }
+        
+        .checklist-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            margin: 10px 0;
+            background: #1a2542;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .checklist-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+        
+        .checklist-item.completed {
+            opacity: 0.7;
+            text-decoration: line-through;
+        }
+        
+        .checklist-item input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            margin-right: 15px;
+            cursor: pointer;
+        }
+        
+        .checklist-priority {
+            margin-left: auto;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .priority-high {
+            background: #ff444440;
+            color: #ff4444;
+        }
+        
+        .priority-med {
+            background: #ffaa4440;
+            color: #ffaa44;
+        }
+        
+        .priority-low {
+            background: #44ff4440;
+            color: #44ff44;
+        }
+        
+        /* Timeline */
+        .timeline {
+            position: relative;
+            padding: 20px 0;
+            margin: 30px 0;
+        }
+        
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 2px;
+            height: 100%;
+            background: #1BCDD140;
+        }
+        
+        .timeline-item {
+            position: relative;
+            padding: 20px 40px;
+            margin: 20px 0;
+            width: 45%;
+        }
+        
+        .timeline-item:nth-child(odd) {
+            margin-left: 0;
+            text-align: right;
+        }
+        
+        .timeline-item:nth-child(even) {
+            margin-left: 55%;
+            text-align: left;
+        }
+        
+        .timeline-dot {
+            position: absolute;
+            top: 30px;
+            width: 20px;
+            height: 20px;
+            background: #D4AF37;
+            border-radius: 50%;
+            border: 3px solid #0f182b;
+        }
+        
+        .timeline-item:nth-child(odd) .timeline-dot {
+            right: -10px;
+        }
+        
+        .timeline-item:nth-child(even) .timeline-dot {
+            left: -10px;
+        }
+        
+        .timeline-content {
+            background: #1a2542;
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid #1BCDD140;
+        }
+        
+        /* Sections */
+        .section {
+            margin-bottom: 60px;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 0.6s ease forwards;
+        }
+        
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .section-header {
+            background: linear-gradient(135deg, #0f182b 0%, #1a2542 100%);
+            border: 2px solid #D4AF37;
+            border-radius: 12px;
+            padding: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .section-header:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(212, 175, 55, 0.3);
+        }
+        
+        .section-title {
+            color: #D4AF37;
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .toggle-icon {
+            font-size: 24px;
+            transition: transform 0.3s ease;
+        }
+        
+        .section-header.active .toggle-icon {
+            transform: rotate(180deg);
+        }
+        
+        /* Content Boxes */
+        .content-box {
+            background: #0f182b;
+            border: 1px solid #334;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 20px;
+            display: none;
+            animation: slideDown 0.3s ease;
+        }
+        
+        .content-box.show {
+            display: block;
+        }
+        
+        /* Export Buttons */
+        .export-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+        
+        /* Response Area */
+        .response-area {
+            background: #1a2542;
+            border: 2px solid #1BCDD140;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .response-area.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        textarea {
+            width: 100%;
+            background: #0f182b;
+            color: #fff;
+            border: 1px solid #1BCDD140;
+            border-radius: 8px;
+            padding: 12px;
+            font-size: 16px;
+            resize: vertical;
+            min-height: 100px;
+        }
+        
+        /* Buttons */
+        .btn {
+            background: #D4AF37;
+            color: #0A1325;
+            border: none;
+            padding: 12px 30px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn:hover {
+            background: #1BCDD1;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(28, 221, 209, 0.3);
+        }
+        
+        .btn-secondary {
+            background: #1BCDD1;
+        }
+        
+        .btn-secondary:hover {
+            background: #D4AF37;
+        }
+        
+        /* Progress Tracker */
+        .progress-tracker {
+            background: #0f182b;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 30px 0;
+        }
+        
+        .progress-item {
+            display: flex;
+            justify-content: space-between;
+            margin: 15px 0;
+            align-items: center;
+        }
+        
+        .progress-bar-container {
+            flex: 1;
+            margin: 0 20px;
+            background: #1a2542;
+            border-radius: 10px;
+            height: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .progress-bar {
+            background: linear-gradient(90deg, #D4AF37 0%, #1BCDD1 100%);
+            height: 100%;
+            transition: width 0.5s ease;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .title { font-size: 36px; }
+            .subtitle { font-size: 20px; }
+            .section-title { font-size: 24px; }
+            .timeline-item {
+                width: 100%;
+                margin-left: 0 !important;
+                text-align: left !important;
+                padding-left: 60px;
+            }
+            .timeline::before {
+                left: 20px;
+            }
+            .timeline-dot {
+                left: 10px !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header no-print">
+        <h1 class="title">RootRise Diagnostic Assessment</h1>
+        <p class="subtitle">Enhanced Interactive Dashboard & Action Tracker</p>
+        <p style="margin-top: 20px; font-size: 18px; color: #ccc;">
+            Based on dogfooding test: DEVONEERS testing RootRise on itself
+        </p>
+    </header>
+    
+    <!-- Navigation -->
+    <nav class="nav no-print">
+        <div class="nav-container">
+            <a href="#dashboard" class="nav-item active">Dashboard</a>
+            <a href="#checklist" class="nav-item">Action Checklist</a>
+            <a href="#timeline" class="nav-item">Roadmap Timeline</a>
+            <a href="#summary" class="nav-item">Executive Summary</a>
+            <a href="#dimensions" class="nav-item">8 Dimensions</a>
+            <a href="#issues" class="nav-item">Critical Issues</a>
+            <a href="#print-summary" class="nav-item">Print Summary</a>
+        </div>
+    </nav>
+    
+    <!-- Main Container -->
+    <div class="container">
+        
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="section dashboard" style="animation-delay: 0.1s;">
+            <h2 style="color: #D4AF37; font-size: 36px; margin-bottom: 20px;">
+                Assessment Dashboard
+            </h2>
+            
+            <div class="dashboard-grid">
+                <div class="stat-card">
+                    <div class="stat-value">B+</div>
+                    <div class="stat-label">Overall Grade</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-value">7.1</div>
+                    <div class="stat-label">Score / 10</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-value">3</div>
+                    <div class="stat-label">Critical Fixes</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-value">4-6</div>
+                    <div class="stat-label">Weeks to v1.5</div>
+                </div>
+            </div>
+            
+            <div class="dashboard-grid" style="margin-top: 30px;">
+                <div class="chart-container">
+                    <h3 style="color: #1BCDD1; margin-bottom: 20px;">Dimension Scores</h3>
+                    <canvas id="dimensionChart"></canvas>
+                </div>
+                
+                <div class="chart-container">
+                    <h3 style="color: #1BCDD1; margin-bottom: 20px;">Priority Distribution</h3>
+                    <canvas id="priorityChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="chart-container" style="margin-top: 30px;">
+                <h3 style="color: #1BCDD1; margin-bottom: 20px;">Improvement Progress</h3>
+                <canvas id="progressChart"></canvas>
+            </div>
+            
+            <div class="export-buttons">
+                <button class="btn" onclick="exportDashboard()">Export Dashboard</button>
+                <button class="btn btn-secondary" onclick="refreshCharts()">Refresh Data</button>
+            </div>
+        </section>
+        
+        <!-- Action Checklist Section -->
+        <section id="checklist" class="section" style="animation-delay: 0.2s;">
+            <div class="checklist">
+                <h2 style="color: #D4AF37; font-size: 32px; margin-bottom: 30px;">
+                    Improvement Action Checklist
+                </h2>
+                
+                <h3 style="color: #1BCDD1; margin-bottom: 20px;">🔴 Priority 1: Urgent (Fix Before Scaling)</h3>
+                
+                <div class="checklist-item">
+                    <input type="checkbox" id="task1" onchange="updateProgress()">
+                    <label for="task1">Fix Manufacturing Bias - Create sector-specific question sets</label>
+                    <span class="checklist-priority priority-high">2-3 weeks</span>
+                </div>
+                
+                <div class="checklist-item">
+                    <input type="checkbox" id="task2" onchange="updateProgress()">
+                    <label for="task2">Deepen Investment Module - Add 10-15 questions</label>
+                    <span class="checklist-priority priority-high">1 week</span>
+                </div>
+                
+                <div class="checklist-item">
+                    <input type="checkbox" id="task3" onchange="updateProgress()">
+                    <label for="task3">Add AI Visibility - Show real-time insights</label>
+                    <span class="checklist-priority priority-high">3 weeks</span>
+                </div>
+                
+                <h3 style="color: #1BCDD1; margin: 30px 0 20px;">🟡 Priority 2: Important (Fix in 3 Months)</h3>
+                
+                <div class="checklist-item">
+                    <input type="checkbox" id="task4" onchange="updateProgress()">
+                    <label for="task4">Implement Save/Resume functionality</label>
+                    <span class="checklist-priority priority-med">1 week</span>
+                </div>
+                
+                <div class="checklist-item">
+                    <input type="checkbox" id="task5" onchange="updateProgress()">
+                    <label for="task5">Build benchmarking database</label>
+                    <span class="checklist-priority priority-med">Ongoing</span>
+                </div>
+                
+                <div class="checklist-item">
+                    <input type="checkbox" id="task6" onchange="updateProgress()">
+                    <label for="task6">Add adaptive logic routing</label>
+                    <span class="checklist-priority priority-med">2 weeks</span>
+                </div>
+                
+                <h3 style="color: #1BCDD1; margin: 30px 0 20px;">🟢 Priority 3: Enhancement (Fix When Scaling)</h3>
+                
+                <div class="checklist-item">
+                    <input type="checkbox" id="task7" onchange="updateProgress()">
+                    <label for="task7">Add HR, Tech, Legal modules</label>
+                    <span class="checklist-priority priority-low">4 weeks</span>
+                </div>
+                
+                <div class="checklist-item">
+                    <input type="checkbox" id="task8" onchange="updateProgress()">
+                    <label for="task8">Mobile optimization</label>
+                    <span class="checklist-priority priority-low">2 weeks</span>
+                </div>
+                
+                <div class="checklist-item">
+                    <input type="checkbox" id="task9" onchange="updateProgress()">
+                    <label for="task9">Arabic language support</label>
+                    <span class="checklist-priority priority-low">6 weeks</span>
+                </div>
+                
+                <div class="progress-tracker" style="margin-top: 30px;">
+                    <h3 style="color: #D4AF37; margin-bottom: 20px;">Overall Progress</h3>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" id="checklistProgress" style="width: 0%;"></div>
+                    </div>
+                    <p style="text-align: center; margin-top: 10px; color: #1BCDD1;">
+                        <span id="progressText">0</span>% Complete
+                    </p>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Timeline Section -->
+        <section id="timeline" class="section" style="animation-delay: 0.3s;">
+            <h2 style="color: #D4AF37; font-size: 32px; margin-bottom: 30px; text-align: center;">
+                Product Development Timeline
+            </h2>
+            
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <h3 style="color: #D4AF37;">Phase 1.5: MVP Enhancement</h3>
+                        <p style="color: #1BCDD1;">4-6 Weeks</p>
+                        <p>Fix critical issues before scaling to 100 SMEs</p>
+                        <ul style="margin-top: 10px; font-size: 14px;">
+                            <li>Sector-specific routing</li>
+                            <li>Investment readiness depth</li>
+                            <li>AI visibility features</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <h3 style="color: #D4AF37;">Phase 2: Scale & Enhance</h3>
+                        <p style="color: #1BCDD1;">3-6 Months</p>
+                        <p>After first 100 SMEs</p>
+                        <ul style="margin-top: 10px; font-size: 14px;">
+                            <li>Benchmarking database</li>
+                            <li>Missing modules (HR, Tech)</li>
+                            <li>Arabic language support</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <h3 style="color: #D4AF37;">Phase 3: Market Leader</h3>
+                        <p style="color: #1BCDD1;">6-12 Months</p>
+                        <p>Scale to 1000+ SMEs</p>
+                        <ul style="margin-top: 10px; font-size: 14px;">
+                            <li>Full AI personalization</li>
+                            <li>Predictive analytics</li>
+                            <li>White-label version</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Executive Summary Section -->
+        <section id="summary" class="section" style="animation-delay: 0.4s;">
+            <div class="section-header" onclick="toggleSection('summary')">
+                <h2 class="section-title">
+                    Executive Summary
+                    <span class="toggle-icon">▼</span>
+                </h2>
+                <p class="section-summary">Overall Grade: B+ (7.1/10) - Solid MVP with clear path to excellence</p>
+            </div>
+            
+            <div id="summary-content" class="content-box">
+                <div class="stat-card" style="max-width: 600px; margin: 0 auto 30px;">
+                    <div class="stat-value">B+ (7.1/10)</div>
+                    <div class="stat-label">Solid MVP with clear path to excellence</div>
+                </div>
+                
+                <h3 style="color: #D4AF37; margin-bottom: 20px;">Key Findings</h3>
+                
+                <h4 style="color: #1BCDD1; margin-bottom: 15px;">✓ Strengths</h4>
+                <ul>
+                    <li>Comprehensive coverage across 6 critical business dimensions</li>
+                    <li>Logical flow and clear section structure with good progress indicators</li>
+                    <li>Professional UI that builds credibility (dark theme, clean design)</li>
+                    <li>Appropriate time commitment (40 minutes feels thorough)</li>
+                    <li>Good mix of question types (radio, checkbox, text, numeric)</li>
+                    <li>Investment readiness focus differentiates from generic tools</li>
+                </ul>
+                
+                <h4 style="color: #1BCDD1; margin: 25px 0 15px;">⚠ Critical Gaps</h4>
+                <ul>
+                    <li>Manufacturing bias - questions assume physical production</li>
+                    <li>Limited sector adaptation - doesn't adjust for services/tech companies</li>
+                    <li>Investment readiness too shallow - only 4 questions for this critical area</li>
+                    <li>AI intelligence not visible - feels like smart form, not AI diagnostic</li>
+                    <li>Missing save/resume functionality - 40 minutes requires session persistence</li>
+                    <li>No benchmarking data - recommendations lack comparative context</li>
+                </ul>
+                
+                <div class="response-area" id="summary-response">
+                    <p class="response-prompt" style="color: #1BCDD1;">What's your initial reaction to this assessment?</p>
+                    <textarea placeholder="Share your thoughts on the overall assessment..."></textarea>
+                    <button class="btn" onclick="saveResponse('summary')">Save Response</button>
+                </div>
+                
+                <button class="btn" onclick="showResponse('summary')" style="margin-top: 20px;">
+                    Reflect on This Assessment
+                </button>
+            </div>
+        </section>
+        
+        <!-- 8 Dimensions Section -->
+        <section id="dimensions" class="section" style="animation-delay: 0.5s;">
+            <div class="section-header" onclick="toggleSection('dimensions')">
+                <h2 class="section-title">
+                    Assessment Dimensions (8 Areas)
+                    <span class="toggle-icon">▼</span>
+                </h2>
+                <p class="section-summary">Detailed scoring and analysis across all dimensions</p>
+            </div>
+            
+            <div id="dimensions-content" class="content-box">
+                <h3 style="color: #D4AF37; margin-bottom: 30px;">Detailed Dimension Analysis</h3>
+                
+                <div style="margin-bottom: 40px;">
+                    <h4 style="color: #1BCDD1; margin-bottom: 20px;">1. User Experience (UX) - B+ (8.0/10)</h4>
+                    <p style="margin-bottom: 15px;"><strong>What Works Well:</strong></p>
+                    <ul>
+                        <li>Clear section headers and progress indicators (Step X of 6, XX% complete)</li>
+                        <li>Professional dark theme with consistent RootRise branding</li>
+                        <li>Intuitive input methods match question types appropriately</li>
+                        <li>Good visual hierarchy - not cluttered or overwhelming</li>
+                    </ul>
+                    <p style="margin: 20px 0 15px;"><strong>Critical Missing Features:</strong></p>
+                    <ul>
+                        <li>No visible 'Back' button - can users edit previous answers?</li>
+                        <li>No 'Save & Resume' - 40 minutes is too long without pause capability</li>
+                        <li>No help tooltips - terms like 'semi-automated' need explanation</li>
+                    </ul>
+                </div>
+                
+                <div style="margin-bottom: 40px;">
+                    <h4 style="color: #1BCDD1; margin-bottom: 20px;">2. Question Quality - B (7.0/10)</h4>
+                    <p style="margin-bottom: 15px;"><strong>Manufacturing Bias (High Priority Issue):</strong></p>
+                    <ul>
+                        <li>'What type of production do you use?' - assumes physical manufacturing</li>
+                        <li>'Monthly production volume (units/kg)' - irrelevant for services</li>
+                        <li>'Track production costs (raw materials, packaging)' - packaging?!</li>
+                    </ul>
+                    <p style="margin: 20px 0;"><strong>Impact:</strong> Alienates 50%+ of potential clients (services, tech, trading)</p>
+                </div>
+                
+                <div style="margin-bottom: 40px;">
+                    <h4 style="color: #1BCDD1; margin-bottom: 20px;">3. Adaptive Intelligence - C+ (6.0/10) <span style="color: #ff4444;">CRITICAL GAP</span></h4>
+                    <p style="margin-bottom: 15px;"><strong>What We Didn't See (But Should Exist):</strong></p>
+                    <ul>
+                        <li>Sector-based adaptation - selected 'Business Services' but still got manufacturing questions</li>
+                        <li>Size-based skip logic - 7 employees shouldn't trigger succession planning questions</li>
+                        <li>Depth adaptation - said 'seeking investment' but only got 2 follow-up questions</li>
+                        <li>Stage adaptation - 2024 startup should get different questions than 10-year company</li>
+                    </ul>
+                </div>
+                
+                <div style="margin-bottom: 40px;">
+                    <h4 style="color: #1BCDD1; margin-bottom: 20px;">4. Content Depth & Coverage - B (7.5/10)</h4>
+                    <p style="margin-bottom: 15px;"><strong>Areas Well-Covered:</strong></p>
+                    <ul>
+                        <li>Business Identity - basics covered adequately</li>
+                        <li>Operations - reasonable for manufacturing (needs service adaptation)</li>
+                        <li>Market Footprint - sales channels and growth strategy captured</li>
+                        <li>Financial Maturity - hits key points (tracking, margins, capital access)</li>
+                    </ul>
+                    <p style="margin: 20px 0 15px;"><strong>Missing:</strong> HR section, Technology & Systems, Legal & Compliance</p>
+                </div>
+                
+                <div style="margin-bottom: 40px;">
+                    <h4 style="color: #1BCDD1; margin-bottom: 20px;">5. Business Model Alignment - B- (6.5/10) <span style="color: #ff4444;">CRITICAL</span></h4>
+                    <p>Must justify $12K value - currently feels like smart form, not transformation catalyst</p>
+                </div>
+                
+                <div style="margin-bottom: 40px;">
+                    <h4 style="color: #1BCDD1; margin-bottom: 20px;">6. Competitive Positioning - B+ (7.5/10)</h4>
+                    <p>Differentiates well but AI intelligence not yet evident in question flow</p>
+                </div>
+                
+                <div style="margin-bottom: 40px;">
+                    <h4 style="color: #1BCDD1; margin-bottom: 20px;">7. Technical Architecture - B (7.0/10)</h4>
+                    <p>Solid foundation but no evidence of real-time AI analysis during diagnostic</p>
+                </div>
+                
+                <div style="margin-bottom: 40px;">
+                    <h4 style="color: #1BCDD1; margin-bottom: 20px;">8. Value Capture & Monetization - C+ (6.0/10)</h4>
+                    <p>Diagnostic alone ≠ $12K. Diagnostic + implementation = $12K ✓</p>
+                </div>
+                
+                <div class="response-area" id="dimensions-response">
+                    <p class="response-prompt" style="color: #1BCDD1;">Which dimension concerns you most? What would you prioritize?</p>
+                    <textarea placeholder="Share which areas you'd focus on first..."></textarea>
+                    <button class="btn" onclick="saveResponse('dimensions')">Save Response</button>
+                </div>
+                
+                <button class="btn" onclick="showResponse('dimensions')" style="margin-top: 20px;">
+                    Prioritize Improvements
+                </button>
+            </div>
+        </section>
+        
+        <!-- Critical Issues Section -->
+        <section id="issues" class="section" style="animation-delay: 0.6s;">
+            <div class="section-header" onclick="toggleSection('issues')">
+                <h2 class="section-title">
+                    Critical Issues Ranked by Priority
+                    <span class="toggle-icon">▼</span>
+                </h2>
+                <p class="section-summary">What needs to be fixed before scaling</p>
+            </div>
+            
+            <div id="issues-content" class="content-box">
+                <h3 style="color: #D4AF37; margin-bottom: 30px;">
+                    <span class="priority-high">🔴 Priority 1: URGENT</span> (Fix Before Scaling)
+                </h3>
+                
+                <div class="checklist-item" style="background: #1a2542; margin-bottom: 20px;">
+                    <div style="padding: 20px;">
+                        <h4 style="color: #D4AF37; margin-bottom: 10px;">ISSUE 1: Manufacturing Bias in Questions</h4>
+                        <p><strong>Impact:</strong> HIGH - Alienates 50%+ of potential clients (services, tech, trading)</p>
+                        <p><strong>Fix Effort:</strong> Medium (2-3 weeks to rewrite + test)</p>
+                        <p><strong>Fix:</strong> Create sector-specific question sets</p>
+                        <p><strong>Owner:</strong> Product team + Content team</p>
+                    </div>
+                </div>
+                
+                <div class="checklist-item" style="background: #1a2542; margin-bottom: 20px;">
+                    <div style="padding: 20px;">
+                        <h4 style="color: #D4AF37; margin-bottom: 10px;">ISSUE 2: Investment Readiness Depth Insufficient</h4>
+                        <p><strong>Impact:</strong> HIGH - Target market (investment-seeking SMEs) won't get full value</p>
+                        <p><strong>Fix Effort:</strong> Low (1 week to add 10-15 questions)</p>
+                        <p><strong>Fix:</strong> Add deep-dive investment readiness module</p>
+                        <p><strong>Owner:</strong> Content team + Business team (Rouba/Alaa)</p>
+                    </div>
+                </div>
+                
+                <div class="checklist-item" style="background: #1a2542; margin-bottom: 20px;">
+                    <div style="padding: 20px;">
+                        <h4 style="color: #D4AF37; margin-bottom: 10px;">ISSUE 3: No Visible AI Intelligence</h4>
+                        <p><strong>Impact:</strong> HIGH - Feels like form, not AI → pricing credibility suffers</p>
+                        <p><strong>Fix Effort:</strong> Medium (requires real-time AI integration)</p>
+                        <p><strong>Fix:</strong> Add live insights during diagnostic completion</p>
+                        <p><strong>Owner:</strong> Technical team (Reveryware)</p>
+                    </div>
+                </div>
+                
+                <h3 style="color: #D4AF37; margin: 40px 0 30px;">
+                    <span class="priority-med">🟡 Priority 2: IMPORTANT</span> (Fix in 3 Months)
+                </h3>
+                
+                <ul>
+                    <li><strong>ISSUE 4: Missing Save/Resume Functionality</strong> - Completion rates will suffer</li>
+                    <li><strong>ISSUE 5: No Benchmarking Data</strong> - Recommendations lack context</li>
+                    <li><strong>ISSUE 6: Limited Adaptive Logic</strong> - Wastes user time</li>
+                </ul>
+                
+                <h3 style="color: #D4AF37; margin: 40px 0 30px;">
+                    <span class="priority-low">🟢 Priority 3: ENHANCEMENT</span> (Fix When Scaling)
+                </h3>
+                
+                <ul>
+                    <li><strong>ISSUE 7: Missing Modules (HR, Tech, Legal)</strong> - Incomplete picture</li>
+                    <li><strong>ISSUE 8: No Mobile Optimization Confirmed</strong> - May lose modern users</li>
+                    <li><strong>ISSUE 9: Single Language (English Only)</strong> - Arabic critical for MENA</li>
+                </ul>
+                
+                <div class="response-area" id="issues-response">
+                    <p class="response-prompt" style="color: #1BCDD1;">Do you agree with these priorities? What would you change?</p>
+                    <textarea placeholder="Share your thoughts on the priority order..."></textarea>
+                    <button class="btn" onclick="saveResponse('issues')">Save Response</button>
+                </div>
+                
+                <button class="btn" onclick="showResponse('issues')" style="margin-top: 20px;">
+                    Discuss Priorities
+                </button>
+            </div>
+        </section>
+        
+        <!-- Print Summary Section -->
+        <section id="print-summary" class="section" style="animation-delay: 0.5s;">
+            <div class="section-header">
+                <h2 class="section-title">
+                    Response Summary & Export
+                </h2>
+            </div>
+            
+            <div class="content-box show">
+                <h3 style="color: #D4AF37; margin-bottom: 20px;">Your Responses</h3>
+                <div id="responseSummary">
+                    <p style="color: #1BCDD1;">No responses saved yet. Complete the interactive sections above to see your summary here.</p>
+                </div>
+                
+                <div class="export-buttons" style="margin-top: 30px;">
+                    <button class="btn" onclick="printSummary()">Print Summary</button>
+                    <button class="btn btn-secondary" onclick="exportResponses()">Export as PDF</button>
+                    <button class="btn btn-secondary" onclick="clearResponses()">Clear All Responses</button>
+                </div>
+            </div>
+        </section>
+        
+    </div>
+    
+    <!-- Footer -->
+    <footer class="footer no-print">
+        <p style="color: #D4AF37; font-size: 20px; margin-bottom: 10px;">
+            Ready to transform RootRise?
+        </p>
+        <p style="color: #999;">
+            DEVONEERS • Enhanced RootRise Assessment • November 2025
+        </p>
+    </footer>
+    
+    <!-- Print Version -->
+    <div class="print-only">
+        <h1>RootRise Assessment - Response Summary</h1>
+        <p>Generated: <span id="printDate"></span></p>
+        <div id="printContent"></div>
+    </div>
+    
+    <!-- JavaScript -->
+    <script>
+        // Initialize charts
+        let dimensionChart, priorityChart, progressChart;
+        
+        // Chart data
+        const dimensionScores = [8.0, 7.0, 6.0, 7.5, 6.5, 7.5, 7.0, 6.0];
+        const dimensionLabels = ['UX', 'Questions', 'AI Intelligence', 'Content Depth', 
+                                'Business Model', 'Positioning', 'Architecture', 'Monetization'];
+        
+        // Initialize on page load
+        window.addEventListener('load', () => {
+            initializeCharts();
+            loadSavedResponses();
+            loadChecklistState();
+            updateProgressBars();
+            
+            // Smooth scroll
+            document.querySelectorAll('.nav-item').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const target = document.querySelector(link.getAttribute('href'));
+                    if (target) {
+                        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        
+                        // Update active nav
+                        document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+                        link.classList.add('active');
+                    }
+                });
+            });
+        });
+        
+        // Initialize Charts
+        function initializeCharts() {
+            // Dimension Scores Radar Chart
+            const ctx1 = document.getElementById('dimensionChart').getContext('2d');
+            dimensionChart = new Chart(ctx1, {
+                type: 'radar',
+                data: {
+                    labels: dimensionLabels,
+                    datasets: [{
+                        label: 'Score',
+                        data: dimensionScores,
+                        backgroundColor: '#1BCDD140',
+                        borderColor: '#1BCDD1',
+                        borderWidth: 2,
+                        pointBackgroundColor: '#D4AF37',
+                        pointBorderColor: '#D4AF37',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: '#D4AF37'
+                    }]
+                },
+                options: {
+                    scales: {
+                        r: {
+                            suggestedMin: 0,
+                            suggestedMax: 10,
+                            ticks: { 
+                                stepSize: 2,
+                                color: '#ccc'
+                            },
+                            grid: { color: '#ffffff20' },
+                            pointLabels: { 
+                                color: '#D4AF37',
+                                font: { size: 12 }
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+            
+            // Priority Distribution Pie Chart
+            const ctx2 = document.getElementById('priorityChart').getContext('2d');
+            priorityChart = new Chart(ctx2, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Urgent', 'Important', 'Enhancement'],
+                    datasets: [{
+                        data: [3, 3, 3],
+                        backgroundColor: ['#ff4444', '#ffaa44', '#44ff44'],
+                        borderColor: '#0f182b',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { color: '#ccc' }
+                        }
+                    }
+                }
+            });
+            
+            // Progress Timeline Chart
+            const ctx3 = document.getElementById('progressChart').getContext('2d');
+            progressChart = new Chart(ctx3, {
+                type: 'line',
+                data: {
+                    labels: ['Week 0', 'Week 2', 'Week 4', 'Week 6', 'Week 8', 'Week 12'],
+                    datasets: [{
+                        label: 'Expected Progress',
+                        data: [0, 30, 60, 75, 85, 95],
+                        borderColor: '#D4AF37',
+                        backgroundColor: '#D4AF3720',
+                        tension: 0.3
+                    }, {
+                        label: 'Actual Progress',
+                        data: [0, null, null, null, null, null],
+                        borderColor: '#1BCDD1',
+                        backgroundColor: '#1BCDD120',
+                        borderDash: [5, 5]
+                    }]
+                },
+                options: {
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: { 
+                                color: '#ccc',
+                                callback: function(value) { return value + '%'; }
+                            },
+                            grid: { color: '#ffffff20' }
+                        },
+                        x: {
+                            ticks: { color: '#ccc' },
+                            grid: { color: '#ffffff20' }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            labels: { color: '#ccc' }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Toggle section visibility
+        function toggleSection(sectionId) {
+            const content = document.getElementById(sectionId + '-content');
+            const header = content.previousElementSibling;
+            
+            if (content.classList.contains('show')) {
+                content.classList.remove('show');
+                header.classList.remove('active');
+            } else {
+                content.classList.add('show');
+                header.classList.add('active');
+            }
+        }
+        
+        // Show response area
+        function showResponse(sectionId) {
+            const responseArea = document.getElementById(sectionId + '-response');
+            responseArea.classList.add('show');
+        }
+        
+        // Save response
+        function saveResponse(sectionId) {
+            const textarea = document.querySelector('#' + sectionId + '-response textarea');
+            const value = textarea.value;
+            
+            if (value.trim()) {
+                localStorage.setItem('rootrise-' + sectionId, value);
+                
+                // Show confirmation
+                const btn = document.querySelector('#' + sectionId + '-response .btn');
+                btn.textContent = 'Response Saved ✓';
+                btn.style.background = '#1BCDD1';
+                
+                setTimeout(() => {
+                    btn.textContent = 'Save Response';
+                    btn.style.background = '#D4AF37';
+                }, 2000);
+                
+                updateResponseSummary();
+            }
+        }
+        
+        // Update checklist progress
+        function updateProgress() {
+            const checkboxes = document.querySelectorAll('.checklist-item input[type="checkbox"]');
+            const checked = document.querySelectorAll('.checklist-item input[type="checkbox"]:checked');
+            const progress = (checked.length / checkboxes.length) * 100;
+            
+            document.getElementById('checklistProgress').style.width = progress + '%';
+            document.getElementById('progressText').textContent = Math.round(progress);
+            
+            // Save checklist state
+            const checklistState = {};
+            checkboxes.forEach(cb => {
+                checklistState[cb.id] = cb.checked;
+                if (cb.checked) {
+                    cb.parentElement.classList.add('completed');
+                } else {
+                    cb.parentElement.classList.remove('completed');
+                }
+            });
+            localStorage.setItem('rootrise-checklist', JSON.stringify(checklistState));
+            
+            // Update progress chart
+            updateProgressChart(progress);
+        }
+        
+        // Update progress chart with actual data
+        function updateProgressChart(progress) {
+            const weeksSinceStart = 0; // In real app, calculate from start date
+            progressChart.data.datasets[1].data[weeksSinceStart] = progress;
+            progressChart.update();
+        }
+        
+        // Load saved responses
+        function loadSavedResponses() {
+            const sections = ['summary', 'dimensions', 'issues', 'roadmap', 'dogfooding', 'recommendations'];
+            
+            sections.forEach(section => {
+                const saved = localStorage.getItem('rootrise-' + section);
+                if (saved) {
+                    const textarea = document.querySelector('#' + section + '-response textarea');
+                    if (textarea) {
+                        textarea.value = saved;
+                    }
+                }
+            });
+            
+            updateResponseSummary();
+        }
+        
+        // Load checklist state
+        function loadChecklistState() {
+            const saved = localStorage.getItem('rootrise-checklist');
+            if (saved) {
+                const checklistState = JSON.parse(saved);
+                Object.keys(checklistState).forEach(taskId => {
+                    const checkbox = document.getElementById(taskId);
+                    if (checkbox) {
+                        checkbox.checked = checklistState[taskId];
+                    }
+                });
+                updateProgress();
+            }
+        }
+        
+        // Update response summary
+        function updateResponseSummary() {
+            const sections = [
+                { id: 'summary', title: 'Executive Summary' },
+                { id: 'dimensions', title: 'Assessment Dimensions' },
+                { id: 'issues', title: 'Critical Issues' },
+                { id: 'roadmap', title: 'Product Roadmap' },
+                { id: 'dogfooding', title: 'Dogfooding Insights' },
+                { id: 'recommendations', title: 'Final Recommendations' }
+            ];
+            
+            let summaryHTML = '';
+            let hasResponses = false;
+            
+            sections.forEach(section => {
+                const response = localStorage.getItem('rootrise-' + section.id);
+                if (response) {
+                    hasResponses = true;
+                    summaryHTML += `
+                        <div style="margin-bottom: 30px;">
+                            <h4 style="color: #D4AF37;">${section.title}</h4>
+                            <p style="background: #1a2542; padding: 15px; border-radius: 8px; margin-top: 10px;">
+                                ${response}
+                            </p>
+                        </div>
+                    `;
+                }
+            });
+            
+            const summaryDiv = document.getElementById('responseSummary');
+            if (hasResponses) {
+                summaryDiv.innerHTML = summaryHTML;
+            } else {
+                summaryDiv.innerHTML = '<p style="color: #1BCDD1;">No responses saved yet. Complete the interactive sections above to see your summary here.</p>';
+            }
+        }
+        
+        // Print summary
+        function printSummary() {
+            document.getElementById('printDate').textContent = new Date().toLocaleString();
+            document.getElementById('printContent').innerHTML = document.getElementById('responseSummary').innerHTML;
+            window.print();
+        }
+        
+        // Export responses
+        function exportResponses() {
+            alert('In a production system, this would generate a PDF with all your responses. For now, use the Print function.');
+        }
+        
+        // Clear all responses
+        function clearResponses() {
+            if (confirm('Are you sure you want to clear all responses and checklist progress?')) {
+                localStorage.clear();
+                location.reload();
+            }
+        }
+        
+        // Export dashboard
+        function exportDashboard() {
+            alert('Dashboard export would save charts as images and data as CSV in production.');
+        }
+        
+        // Refresh charts
+        function refreshCharts() {
+            dimensionChart.update();
+            priorityChart.update();
+            progressChart.update();
+        }
+        
+        // Update progress bars on scroll
+        function updateProgressBars() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const progressBars = entry.target.querySelectorAll('.progress-bar');
+                        progressBars.forEach(bar => {
+                            const width = bar.style.width;
+                            bar.style.width = '0%';
+                            setTimeout(() => {
+                                bar.style.width = width;
+                            }, 100);
+                        });
+                    }
+                });
+            });
+            
+            document.querySelectorAll('.progress-container').forEach(container => {
+                observer.observe(container);
+            });
+        }
+    </script>
+</body>
+</html>
